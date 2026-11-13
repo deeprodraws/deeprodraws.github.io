@@ -2,6 +2,7 @@
 
 import { motion, useScroll, useTransform, useMotionValue, useSpring } from 'framer-motion'
 import { useEffect, useRef } from 'react'
+import HeroVideo from './HeroVideo'
 
 export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null)
@@ -12,7 +13,7 @@ export default function Hero() {
   })
 
   const imageY = useTransform(scrollYProgress, [0, 1], ['0%', '18%'])
-  const overlayOpacity = useTransform(scrollYProgress, [0, 1], [0.55, 0.85])
+  const overlayOpacity = useTransform(scrollYProgress, [0, 1], [0.4, 0.75])
   const contentY = useTransform(scrollYProgress, [0, 1], ['0%', '30%'])
   const contentOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0])
 
@@ -34,25 +35,26 @@ export default function Hero() {
     <section
       id="hero"
       ref={sectionRef}
-      className="relative min-h-screen flex flex-col overflow-hidden"
+      className="relative min-h-svh flex flex-col overflow-hidden"
     >
-      {/* Full-bleed background image — Ken Burns drift + scroll parallax + cursor parallax */}
-      <motion.div className="absolute inset-0" style={{ y: imageY }}>
-        <motion.img
-          src="/images/large_mountain.jpeg"
-          alt=""
-          aria-hidden
-          fetchPriority="high"
-          loading="eager"
-          className="absolute inset-0 w-full h-full object-cover object-center"
-          style={{ x: parallaxX, y: parallaxY }}
-          initial={{ scale: 1.2 }}
-          animate={{ scale: [1.2, 1.08, 1.14, 1.08] }}
-          transition={{ duration: 28, times: [0, 0.35, 0.7, 1], repeat: Infinity, ease: 'easeInOut' }}
-        />
+      {/* Full-bleed background video — scroll parallax + cursor parallax.
+          Scaled up slightly so the cursor drift never shows an edge. */}
+      <motion.div className="absolute inset-0 pointer-events-none" style={{ y: imageY }}>
+        <motion.div className="absolute inset-0 scale-105" style={{ x: parallaxX, y: parallaxY }}>
+          <HeroVideo />
+        </motion.div>
       </motion.div>
-      {/* Dark overlay — deepens slightly on scroll to keep text legible as it parallaxes */}
-      <motion.div className="absolute inset-0 bg-black" aria-hidden style={{ opacity: overlayOpacity }} />
+      {/* Dark overlay: an even darkening that deepens slightly on scroll, plus extra
+          shade toward the bottom where the smaller text and buttons sit. */}
+      <motion.div
+        className="absolute inset-0 bg-black pointer-events-none"
+        aria-hidden
+        style={{ opacity: overlayOpacity }}
+      />
+      <div
+        className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-transparent pointer-events-none"
+        aria-hidden
+      />
 
       <motion.div
         style={{ y: contentY, opacity: contentOpacity }}
@@ -80,7 +82,7 @@ export default function Hero() {
           transition={{ duration: 0.45, delay: 0.65, ease: [0.16, 1, 0.3, 1] }}
           className="mt-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6"
         >
-          <p className="font-sans text-sm text-white/45 max-w-xs leading-relaxed">
+          <p className="font-sans text-sm text-white/70 max-w-xs leading-relaxed">
             I draw charcoal portraits drawn by hand.
             <br />
             Nothing digital. Nothing filtered.
@@ -111,11 +113,11 @@ export default function Hero() {
         transition={{ duration: 0.5, delay: 1.1 }}
         className="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
       >
-        <span className="font-sans text-[8px] tracking-[0.5em] uppercase text-white/25">Scroll</span>
+        <span className="font-sans text-[8px] tracking-[0.5em] uppercase text-white/60">Scroll</span>
         <motion.div
           animate={{ y: [0, 8, 0] }}
           transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
-          className="w-px h-8 bg-gradient-to-b from-white/25 to-transparent"
+          className="w-px h-8 bg-gradient-to-b from-white/60 to-transparent"
         />
       </motion.div>
     </section>
