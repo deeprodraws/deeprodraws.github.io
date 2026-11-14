@@ -7,7 +7,8 @@
   --screen: 100vh;
   /* How much scrolling it takes to peel one sheet off the next. */
   --peel: calc(0.9 * var(--screen));
-  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.26  0 0 0 0 0.2  0.55 0 0 0 -0.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* A ready-made tile of paper grain (made by a script; see public/images/paper-grain.png). */
+  --paper-grain: url('/images/paper-grain.png');
 }
 
 @supports (height: 100lvh) {
@@ -42,6 +43,7 @@ body {
 .tone-paper {
   background-color: #ece7dd;
   background-image: var(--paper-grain);
+  background-size: 256px 256px;
   color: #171513;
 }
 

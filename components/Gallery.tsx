@@ -38,6 +38,10 @@ const columns: { artwork: Artwork; index: number }[][] = [[], [], []]
   })
 }
 
+// On the wall each drawing is a small copy (public/images/wall). The full-size original is only
+// loaded when a drawing is opened full screen.
+const wallImage = (artwork: Artwork) => `/images/wall/${artwork.file.replace(/\.jpeg$/, '.webp')}`
+
 // Nothing on a real wall hangs perfectly straight.
 const tilt = (id: number) => ((id * 37) % 7) * 0.28 - 0.84
 
@@ -153,7 +157,7 @@ function SwipeRow({ onOpen }: { onOpen: (i: number) => void }) {
             className="flex-none w-[76vw] snap-start snap-always text-left"
             aria-label={`Open ${artwork.title}`}
           >
-            <Frame src={`/images/${artwork.file}`} alt={artwork.title} rotate={tilt(artwork.id) * 0.6} />
+            <Frame src={wallImage(artwork)} alt={artwork.title} ratio={1 / artwork.shape} rotate={tilt(artwork.id) * 0.6} />
             <Caption artwork={artwork} />
           </button>
         ))}
@@ -204,11 +208,8 @@ export default function Gallery() {
 
         {/* Where broken pieces of charcoal land once this sheet is uncovered. */}
         <div data-chunk="0" data-angle="34" className="absolute right-[7%] top-[5rem] md:top-[8rem] w-px h-px" />
-        <div data-chunk="1" data-angle="9" className="hidden md:block absolute right-[30%] bottom-[-5rem] w-px h-px" />
-        <div data-chunk="3" data-angle="-58" data-size="0.85" className="hidden md:block absolute right-[19%] top-[10.5rem] w-px h-px" />
       </div>
       <div data-chunk="2" data-angle="-32" className="hidden md:block absolute left-[15%] bottom-[10rem] w-px h-px" />
-      <div data-chunk="4" data-angle="16" data-size="0.8" className="hidden md:block absolute right-[11%] bottom-[4.5rem] w-px h-px" />
 
       {/* Phones: one row to swipe through */}
       <div className="md:hidden mt-10">
@@ -228,7 +229,7 @@ export default function Gallery() {
                 className="group block w-full text-left"
               >
                 <div className="transition-transform duration-300 ease-out group-hover:-translate-y-1.5 group-focus-visible:-translate-y-1.5">
-                  <Frame src={`/images/${artwork.file}`} alt={artwork.title} rotate={tilt(artwork.id)} />
+                  <Frame src={wallImage(artwork)} alt={artwork.title} ratio={1 / artwork.shape} rotate={tilt(artwork.id)} />
                 </div>
                 <Caption artwork={artwork} />
               </button>

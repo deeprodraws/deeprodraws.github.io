@@ -6,10 +6,9 @@ export default function Testimonials() {
     <div className="min-h-[inherit] flex flex-col justify-center px-6 md:px-12 pt-28 pb-24">
       <div className="relative w-full max-w-6xl mx-auto grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-14 md:gap-20 items-center">
         {/* Where broken pieces of charcoal land once this sheet is uncovered. */}
-        <div data-chunk="2" data-angle="14" data-size="0.85" className="hidden md:block absolute right-[6%] bottom-[-5.5rem] w-px h-px" />
         <div data-chunk="3" data-angle="-20" className="absolute left-[44%] bottom-[-4.5rem] w-px h-px" />
         <div className="max-w-sm md:max-w-none mx-auto w-full">
-          <Frame src="/images/basketball.jpeg" alt="Above the Rim, charcoal drawing of a basketball player" rotate={-1.2} />
+          <Frame src="/images/wall/basketball.webp" alt="Above the Rim, charcoal drawing of a basketball player" ratio={1591 / 2048} rotate={-1.2} />
         </div>
 
         <figure>

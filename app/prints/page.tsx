@@ -20,7 +20,6 @@ export default function PrintsIndexPage() {
           <div className="relative max-w-6xl mx-auto">
             {/* Where broken pieces of charcoal land. */}
             <div data-chunk="2" data-angle="-21" className="hidden md:block absolute right-[6%] top-[4rem] w-px h-px" />
-            <div data-chunk="1" data-angle="48" className="absolute right-[4%] md:right-[26%] top-[13rem] md:top-[10rem] w-px h-px" />
             <p className="font-sans text-[10px] tracking-[0.4em] uppercase text-ink/60 mb-5">Available Now</p>
             <CharcoalText as="h1" lines={['PRINTS']} size="clamp(5rem, 18vw, 14rem)" seed={21} />
             <p className="font-sans text-sm md:text-base text-ink/75 mt-8 max-w-md leading-relaxed">

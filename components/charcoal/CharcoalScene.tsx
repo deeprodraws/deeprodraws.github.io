@@ -12,7 +12,10 @@ const FOV = 30
 const CAM_Z = 10
 const UP = new THREE.Vector3(0, 1, 0)
 const DUST = 420
-const MAX_CHUNKS = 14
+const MAX_CHUNKS = 8
+// The 3D layer is drawn at the screen's full sharpness only up to this many pixels. Beyond that
+// (big or very sharp screens) it is drawn slightly softer, which costs far less to draw.
+const PIXEL_BUDGET = 1_900_000
 // How far through a piece's fall it touches the page; the rest is the bounce as it settles.
 const TOUCHDOWN = 0.62
 
@@ -49,7 +52,9 @@ export default function CharcoalScene({ state, reduced }: { state: MutableRefObj
     }
     renderer.setClearColor(0x000000, 0)
     renderer.shadowMap.enabled = true
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap
+    // Soft-edged shadows, using the cheaper of the two soft methods: shadows are worked out for
+    // every pixel of the screen, so this is one of the bigger costs of the 3D layer.
+    renderer.shadowMap.type = THREE.PCFShadowMap
     renderer.toneMapping = THREE.ACESFilmicToneMapping
     renderer.toneMappingExposure = 1.15
 
@@ -69,7 +74,7 @@ export default function CharcoalScene({ state, reduced }: { state: MutableRefObj
     key.shadow.mapSize.set(2048, 2048)
     key.shadow.bias = -0.0006
     key.shadow.normalBias = 0.02
-    key.shadow.radius = 5
+    key.shadow.radius = 2.4
     scene.add(key, key.target)
     const rim = new THREE.DirectionalLight(0xcfd8ff, 1.3)
     rim.position.set(6, -2, 3)
@@ -191,6 +196,10 @@ export default function CharcoalScene({ state, reduced }: { state: MutableRefObj
       /** Its size next to the stick that draws the headline (1 = true to scale). */
       size: number
       sheet: Element | null
+      /** How far through its fall it is drawn (0 = not yet in view, 1 = lying on the page). */
+      shown: number
+      /** True once it has landed. It then stays put until its spot is covered again or scrolls away. */
+      settled: boolean
     }
     const props = new Map<HTMLElement, Prop>()
     const makeProp = (el: HTMLElement, n: number): Prop => {
@@ -207,6 +216,8 @@ export default function CharcoalScene({ state, reduced }: { state: MutableRefObj
         half: chunkShapes[shape].length / 2,
         size: Number(el.dataset.size) || 1,
         sheet: el.closest('[data-sheet]'),
+        shown: 0,
+        settled: false,
       }
     }
     let markersAge = 1e9
@@ -257,6 +268,18 @@ export default function CharcoalScene({ state, reduced }: { state: MutableRefObj
     let viewW = 1
     let viewH = 1
     let unit = 1 // length of the main stick in world units
+    // Drops below 1 if this computer turns out to be struggling to draw the 3D layer (see the end of `frame`).
+    let quality = 1
+    // The scene is only redrawn when something has changed. These remember what it looked like last time.
+    let forceFrames = 90
+    let quietFrames = 0
+    let slowFrames = 0
+    let animating = false
+    let lastScrollY = -1
+    let lastScrollAt = 0
+    let lastHeroP = -1
+    let lastDrawP = -1
+    let lastPeelP = -1
 
     const resize = () => {
       // The canvas's own size, which leaves out the scrollbar, so 3D positions line up with the page exactly.
@@ -264,7 +287,9 @@ export default function CharcoalScene({ state, reduced }: { state: MutableRefObj
       vh = canvas.clientHeight || window.innerHeight
       snapshotBuilt = -1
       markersAge = 1e9
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+      const sharpest = Math.min(window.devicePixelRatio || 1, 2)
+      renderer.setPixelRatio(Math.max(0.6, Math.min(sharpest, Math.max(1, Math.sqrt(PIXEL_BUDGET / (vw * vh)))) * quality))
+      forceFrames = 90
       renderer.setSize(vw, vh, false)
       camera.aspect = vw / vh
       camera.updateProjectionMatrix()
@@ -373,9 +398,31 @@ export default function CharcoalScene({ state, reduced }: { state: MutableRefObj
     const frame = () => {
       if (!running) return
       raf = requestAnimationFrame(frame)
-      const dt = Math.min(clock.getDelta(), 0.05)
+      const elapsed = clock.getDelta()
+      const dt = Math.min(elapsed, 0.05)
+      const now = clock.elapsedTime
       const s = state.current
       const hp = reduced ? 1 : s.heroP
+
+      // Nothing in the scene moves by itself for long: everything follows the scrolling. So if
+      // the page hasn't scrolled, nothing is mid-fall and no dust is in the air, there is nothing
+      // new to draw, and the last picture is simply left on screen. (It is still redrawn about
+      // once a second, in case something on the page shifted, such as a picture finishing loading.)
+      const scrollY = window.scrollY
+      if (scrollY !== lastScrollY) {
+        lastScrollY = scrollY
+        lastScrollAt = now
+      }
+      quietFrames++
+      const changed =
+        now - lastScrollAt < 0.6 || animating || forceFrames > 0 || quietFrames >= 50 || hp !== lastHeroP || s.drawP !== lastDrawP || (s.peel.active ? s.peel.p : -1) !== lastPeelP
+      if (!changed) return
+      quietFrames = 0
+      if (forceFrames > 0) forceFrames--
+      lastHeroP = hp
+      lastDrawP = s.drawP
+      lastPeelP = s.peel.active ? s.peel.p : -1
+      animating = false
 
       // --- The main stick: resting, picked up, shading the headline, lifted away.
       const rest = anchor('stick-rest')
@@ -455,6 +502,7 @@ export default function CharcoalScene({ state, reduced }: { state: MutableRefObj
           dustAlpha[i] = 0
           continue
         }
+        animating = true
         dustLife[i] -= dt
         const damp = Math.pow(0.02, dt) // the dust skids to a stop almost at once
         dustVel[i * 3] *= damp
@@ -518,15 +566,16 @@ export default function CharcoalScene({ state, reduced }: { state: MutableRefObj
         const clearOf = (crease: Crease) => crease.radius * 1.9 + (half * 0.7) / toUnits
         const pastOf = (crease: Crease, x: number, y: number) => (x - vw / 2) * crease.nx + (vh / 2 - y) * crease.ny - crease.d
 
-        // How far a piece has fallen is tied to the scrolling, never to a clock, so it moves
-        // only as the visitor scrolls and runs backwards when they scroll back.
+        // How far a piece has fallen follows the scrolling: it comes down as the visitor
+        // scrolls, and goes back up if they scroll back.
 
         // A spot that is on screen the moment its sheet is uncovered gets its piece from the
         // peel: the piece comes down while the sheet on top is curling away, and touches down
         // just as the curl has moved clear of the spot (any sooner and it would land on paper
         // that is still being peeled away). It settles in the little scrolling that follows.
         const above = prop.sheet ? (s.uncovered.get(prop.sheet) ?? 1) : 1
-        let fall = above >= 1 ? 1 : 0
+        let wanted = above >= 1 ? 1 : 0
+        let covered = above <= 0 // true while the sheet on top is still over this spot
         if (above > 0 && above < 1) {
           let before = 0
           let cleared = 1
@@ -537,10 +586,10 @@ export default function CharcoalScene({ state, reduced }: { state: MutableRefObj
             else before = middle
           }
           const start = Math.max(0.02, cleared - 0.55)
-          fall =
-            above <= cleared
-              ? TOUCHDOWN * clamp01((above - start) / (cleared - start))
-              : TOUCHDOWN + (1 - TOUCHDOWN) * clamp01((above - cleared) / Math.max(0.02, Math.min(0.15, 1 - cleared)))
+          covered = above < cleared
+          wanted = covered
+            ? TOUCHDOWN * clamp01((above - start) / (cleared - start))
+            : TOUCHDOWN + (1 - TOUCHDOWN) * clamp01((above - cleared) / Math.max(0.02, Math.min(0.15, 1 - cleared)))
         }
 
         // A spot further down the sheet, below the bottom of the screen when the sheet is
@@ -557,9 +606,26 @@ export default function CharcoalScene({ state, reduced }: { state: MutableRefObj
             r.top >= touchesAt
               ? TOUCHDOWN * (1 - clamp01((r.top - touchesAt) / (vh * 0.55)))
               : TOUCHDOWN + (1 - TOUCHDOWN) * clamp01((touchesAt - r.top) / (touchesAt - settledAt))
-          fall = Math.min(fall, fromScroll)
+          wanted = Math.min(wanted, fromScroll)
         }
-        if (reduced) fall = 1
+
+        // Nothing is ever left hanging in the air. If the visitor stops scrolling while a piece
+        // is part-way down, it finishes its fall by itself (unless the sheet on top is still over
+        // its spot, in which case the whole peel is paused and the piece waits with it). Once
+        // down it stays down, however the visitor scrolls, until its spot is covered again or
+        // has scrolled out of sight.
+        if (covered || wanted <= 0.05) prop.settled = false
+        else if (prop.settled || now - lastScrollAt > 0.25) wanted = 1
+        if (reduced) prop.shown = 1
+        else if (wanted <= 0 && r.top > vh * 1.05) prop.shown = 0 // its spot is off the bottom of the screen: nothing to see
+        else {
+          // Follow the scrolling, but never faster than a real fall, so quick scrolling cannot make it jump.
+          const most = dt * (wanted > prop.shown ? 2.4 : 3.2)
+          prop.shown += Math.max(-most, Math.min(most, wanted - prop.shown))
+        }
+        if (prop.shown >= 1 && !covered) prop.settled = true
+        if (Math.abs(prop.shown - wanted) > 0.001 && !reduced) animating = true
+        const fall = prop.shown
 
         const own = !reduced && prop.sheet ? (s.peeled.get(prop.sheet) ?? 0) : 0
         mesh.visible = fall > 0 && own < 1 && r.top > -vh && r.top < vh * 2
@@ -614,6 +680,17 @@ export default function CharcoalScene({ state, reduced }: { state: MutableRefObj
       })
 
       renderer.render(scene, camera)
+
+      // If this computer cannot keep up (well under 40 pictures a second while things are
+      // moving), draw the 3D layer a step softer. Slow frames that are really the browser
+      // idling in the background (very long gaps) are not counted.
+      if (elapsed > 0.027 && elapsed < 0.12) slowFrames++
+      else slowFrames = Math.max(0, slowFrames - 1)
+      if (slowFrames > 45 && quality > 0.65) {
+        quality *= 0.82
+        slowFrames = 0
+        resize()
+      }
     }
 
     const onVisibility = () => {

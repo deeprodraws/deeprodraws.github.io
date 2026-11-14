@@ -23,7 +23,6 @@ export default function ThankYouPage() {
           <div className="relative w-full max-w-3xl mx-auto">
             {/* Where broken pieces of charcoal land. */}
             <div data-chunk="4" data-angle="-28" className="hidden md:block absolute right-[-4%] top-[55%] w-px h-px" />
-            <div data-chunk="1" data-angle="36" className="hidden md:block absolute right-[9%] bottom-[-1rem] w-px h-px" />
             <p className="font-sans text-[10px] tracking-[0.4em] uppercase text-ink/60 mb-5">Order received</p>
             <CharcoalText as="h1" lines={['THANK YOU']} narrowLines={['THANK', 'YOU']} size="clamp(5rem, 18vw, 12rem)" seed={23} />
 

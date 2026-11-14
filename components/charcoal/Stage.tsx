@@ -81,12 +81,21 @@ export default function CharcoalStage({ children, scene = true }: { children: Re
       el.style.visibility = hidden ? 'hidden' : ''
     }
     let lastTone = ''
+    let lastMeasured = ''
+    let quietFrames = 0
     let raf = 0
     const frame = () => {
       raf = requestAnimationFrame(frame)
       const s = state.current
       const vw = document.documentElement.clientWidth
       const vh = window.innerHeight
+      // Measuring every sheet is only worth doing when the page has scrolled or changed size.
+      // (It is still done a couple of times a second, in case the layout shifted, for example
+      // when a picture finishes loading.)
+      const measured = `${window.scrollY}|${vw}|${vh}|${entries.current.length}`
+      if (measured === lastMeasured && ++quietFrames < 30) return
+      lastMeasured = measured
+      quietFrames = 0
       let above = 1 // how far the sheet above the current one has been peeled
       let peeling: SheetEntry | null = null
       let peelingP = 0

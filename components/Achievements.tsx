@@ -52,10 +52,8 @@ export default function Achievements() {
           <PencilRule seed={9} />
         </div>
 
-        {/* Where broken pieces of charcoal land once this sheet is uncovered. */}
+        {/* Where a broken piece of charcoal lands once this sheet is uncovered. */}
         <div data-chunk="4" data-angle="-24" className="absolute right-[6%] top-[3rem] md:top-[5rem] w-px h-px" />
-        <div data-chunk="1" data-angle="62" className="hidden md:block absolute right-[21%] top-[8rem] w-px h-px" />
-        <div data-chunk="3" data-angle="12" className="absolute left-[38%] bottom-[-3.75rem] w-px h-px" />
       </div>
     </div>
   )

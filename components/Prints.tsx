@@ -4,6 +4,14 @@ import Frame from './charcoal/Frame'
 import RoughButton from './charcoal/RoughButton'
 import { prints } from '@/data/prints'
 
+// In a frame each print is a small copy (public/images/prints/wall); the full-size files are for the print pages.
+const wallImage = (image: string) => `/images/${image.replace('prints/', 'prints/wall/').replace(/\.jpg$/, '.webp')}`
+// Turns a class like "aspect-[4/5]" into the number 0.8.
+const ratioOf = (aspectClass: string) => {
+  const match = aspectClass.match(/(\d+)\/(\d+)/)
+  return match ? Number(match[1]) / Number(match[2]) : undefined
+}
+
 /** The prints, each shown framed. Used on the homepage and on the prints page. */
 export function PrintWall() {
   return (
@@ -11,7 +19,7 @@ export function PrintWall() {
       {prints.map((print, i) => (
         <Link key={print.slug} href={`/prints/${print.slug}`} data-cursor="View" className="group block">
           <div className="transition-transform duration-300 ease-out group-hover:-translate-y-1.5 group-focus-visible:-translate-y-1.5">
-            <Frame src={`/images/${print.image}`} alt={`${print.title}, charcoal print`} rotate={[-0.7, 0.5, -0.3, 0.8, -0.5][i % 5]} />
+            <Frame src={wallImage(print.image)} alt={`${print.title}, charcoal print`} ratio={ratioOf(print.aspectClass)} rotate={[-0.7, 0.5, -0.3, 0.8, -0.5][i % 5]} />
           </div>
           <span className="pt-5 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4">
             <span className="font-sans text-sm font-semibold">{print.title}</span>
@@ -40,10 +48,8 @@ export default function Prints() {
 
         <PrintWall />
 
-        {/* Where broken pieces of charcoal land once this sheet is uncovered. */}
+        {/* Where a broken piece of charcoal lands once this sheet is uncovered. */}
         <div data-chunk="5" data-angle="-17" data-size="0.8" className="hidden lg:block absolute right-[2%] top-[1.5rem] w-px h-px" />
-        <div data-chunk="0" data-angle="27" className="absolute left-[30%] bottom-[-4.25rem] w-px h-px" />
-        <div data-chunk="1" data-angle="-48" className="hidden md:block absolute right-[8%] bottom-[-5rem] w-px h-px" />
       </div>
     </div>
   )

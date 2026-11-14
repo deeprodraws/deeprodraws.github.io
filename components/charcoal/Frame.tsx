@@ -7,15 +7,6 @@ import type { CSSProperties, ReactNode } from 'react'
 
 const BLACK = '#161514'
 const M = 'var(--moulding)'
-// A faint grain along each piece of moulding, so the black reads as painted wood and not as a flat shape.
-const grain = (alongX: boolean) =>
-  `url("data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns='http://www.w3.org/2000/svg' width='480' height='480'><filter id='g' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='${
-      alongX ? '0.006 0.3' : '0.3 0.006'
-    }' numOctaves='3' seed='${alongX ? 3 : 8}'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.5 0 0 0 -0.2'/></filter><rect width='100%' height='100%' filter='url(#g)'/></svg>`,
-  )}")`
-const grainX = grain(true)
-const grainY = grain(false)
 // Light and shade across the moulding's rounded profile. The top and left pieces catch
 // the lamp on their outer edge; the right and bottom pieces catch it on their inner lip.
 const lit = (dir: string) =>
@@ -23,21 +14,23 @@ const lit = (dir: string) =>
 const shaded = (dir: string) =>
   `linear-gradient(${dir}, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.25) 12%, rgba(0,0,0,0) 40%, rgba(255,255,255,0.05) 70%, rgba(255,255,255,0.16) 92%, rgba(255,255,255,0.3) 100%)`
 const mouldings = [
-  { clip: `polygon(0 0, 100% 0, calc(100% - ${M}) ${M}, ${M} ${M})`, background: `${lit('to bottom')} top / 100% ${M} no-repeat, ${grainX}, ${BLACK}` },
-  { clip: `polygon(0 0, ${M} ${M}, ${M} calc(100% - ${M}), 0 100%)`, background: `${lit('to right')} left / ${M} 100% no-repeat, ${grainY}, ${BLACK}` },
+  { clip: `polygon(0 0, 100% 0, calc(100% - ${M}) ${M}, ${M} ${M})`, background: `${lit('to bottom')} top / 100% ${M} no-repeat, ${BLACK}` },
+  { clip: `polygon(0 0, ${M} ${M}, ${M} calc(100% - ${M}), 0 100%)`, background: `${lit('to right')} left / ${M} 100% no-repeat, ${BLACK}` },
   {
     clip: `polygon(100% 0, 100% 100%, calc(100% - ${M}) calc(100% - ${M}), calc(100% - ${M}) ${M})`,
-    background: `${shaded('to left')} right / ${M} 100% no-repeat, ${grainY}, ${BLACK}`,
+    background: `${shaded('to left')} right / ${M} 100% no-repeat, ${BLACK}`,
   },
   {
     clip: `polygon(0 100%, 100% 100%, calc(100% - ${M}) calc(100% - ${M}), ${M} calc(100% - ${M}))`,
-    background: `${shaded('to top')} bottom / 100% ${M} no-repeat, ${grainX}, ${BLACK}`,
+    background: `${shaded('to top')} bottom / 100% ${M} no-repeat, ${BLACK}`,
   },
 ]
 
 type Props = {
   src: string
   alt: string
+  /** The picture's width divided by its height. Reserves the right space before the picture has loaded. */
+  ratio?: number
   /** Hang it slightly crooked, in degrees. */
   rotate?: number
   /** 'small' has a thinner moulding and mat, for thumbnails. */
@@ -49,7 +42,7 @@ type Props = {
   children?: ReactNode
 }
 
-export default function Frame({ src, alt, rotate = 0, size = 'normal', eager = false, className = '', children }: Props) {
+export default function Frame({ src, alt, ratio, rotate = 0, size = 'normal', eager = false, className = '', children }: Props) {
   const small = size === 'small'
   return (
     <div
@@ -71,13 +64,14 @@ export default function Frame({ src, alt, rotate = 0, size = 'normal', eager = f
         style={{
           backgroundColor: '#f5f2eb',
           backgroundImage: 'var(--paper-grain)',
+          backgroundSize: '256px 256px',
           padding: small ? 'clamp(7px, 1.2vw, 16px)' : 'clamp(14px, 2.4vw, 36px)',
           boxShadow: 'inset 5px 6px 8px -3px rgba(20,14,6,0.6), inset -1px -1px 2px rgba(20,14,6,0.16)',
         }}
       >
         {/* The window cut in the mat: a bright bevelled edge, then the drawing set just below it. */}
         <div className="relative" style={{ boxShadow: '0 0 0 2px #fffdf8, -1px -1px 0 3px rgba(60,45,25,0.2)' }}>
-          <img src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} className="block w-full" />
+          <img src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" className="block w-full" style={ratio ? { aspectRatio: String(ratio) } : undefined} />
           <div aria-hidden className="absolute inset-0 pointer-events-none" style={{ boxShadow: 'inset 3px 4px 6px rgba(20,14,6,0.34)' }} />
           {children}
         </div>
