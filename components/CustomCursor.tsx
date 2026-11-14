@@ -37,9 +37,11 @@ export default function CustomCursor() {
     }
 
     const onOver = (e: MouseEvent) => {
-      const target = (e.target as HTMLElement)?.closest('[data-cursor]')
-      if (target) {
-        setHoverLabel(target.getAttribute('data-cursor'))
+      // The nearest labelled element decides. An empty label (data-cursor="") switches the
+      // label off for a control that sits inside a labelled area, like the arrows on a photo.
+      const label = (e.target as HTMLElement)?.closest('[data-cursor]')?.getAttribute('data-cursor')
+      if (label) {
+        setHoverLabel(label)
         setIsPointer(false)
         return
       }

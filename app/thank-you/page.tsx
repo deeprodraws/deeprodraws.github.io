@@ -1,3 +1,7 @@
+import CharcoalStage from '@/components/charcoal/Stage'
+import Sheet from '@/components/charcoal/Sheet'
+import CharcoalText from '@/components/charcoal/CharcoalText'
+import RoughButton from '@/components/charcoal/RoughButton'
 import Navigation from '@/components/Navigation'
 import Footer from '@/components/Footer'
 
@@ -12,39 +16,36 @@ export const metadata = {
 // never by visiting this page.
 export default function ThankYouPage() {
   return (
-    <>
+    <CharcoalStage>
       <Navigation />
-      <main className="bg-black min-h-screen pt-32 pb-24 px-6 md:px-12">
-        <div className="max-w-3xl mx-auto">
-          <p className="font-sans text-[9px] tracking-[0.4em] uppercase text-white/30 mb-4">
-            Order received
-          </p>
-          <h1 className="font-serif text-[clamp(5rem,18vw,12rem)] leading-[0.85] text-white">
-            THANK YOU
-          </h1>
+      <Sheet index={0}>
+        <main className="min-h-[inherit] flex flex-col justify-center px-6 md:px-12 pt-32 pb-24">
+          <div className="relative w-full max-w-3xl mx-auto">
+            {/* Where broken pieces of charcoal land. */}
+            <div data-chunk="4" data-angle="-28" className="hidden md:block absolute right-[-4%] top-[55%] w-px h-px" />
+            <div data-chunk="1" data-angle="36" className="hidden md:block absolute right-[9%] bottom-[-1rem] w-px h-px" />
+            <p className="font-sans text-[10px] tracking-[0.4em] uppercase text-ink/60 mb-5">Order received</p>
+            <CharcoalText as="h1" lines={['THANK YOU']} narrowLines={['THANK', 'YOU']} size="clamp(5rem, 18vw, 12rem)" seed={23} />
 
-          <div className="mt-10 max-w-md space-y-4 font-sans text-sm text-white/55 leading-relaxed">
-            <p>Your print is on its way to being made. Every one is printed to order, just for you.</p>
-            <p>Square has emailed your receipt. If anything looks wrong with your order, reply to that email or write to me directly.</p>
-          </div>
+            <div className="mt-10 max-w-md space-y-4 font-sans text-sm md:text-base text-ink/75 leading-relaxed">
+              <p>Your print is on its way to being made. Every one is printed to order, just for you.</p>
+              <p>Square has emailed your receipt. If anything looks wrong with your order, reply to that email or write to me directly.</p>
+            </div>
 
-          <div className="mt-12 flex flex-wrap gap-3">
-            <a
-              href="/prints"
-              className="font-sans text-[11px] tracking-[0.28em] uppercase px-7 py-3.5 bg-white text-black hover:bg-white/80 transition-colors duration-200 font-semibold min-h-[44px] flex items-center"
-            >
-              See More Prints
-            </a>
-            <a
-              href="mailto:mikichowdhury@gmail.com"
-              className="font-sans text-[11px] tracking-[0.28em] uppercase px-7 py-3.5 border border-white/30 text-white/70 hover:border-white hover:text-white transition-colors duration-200 min-h-[44px] flex items-center"
-            >
-              Email Me
-            </a>
+            <div className="mt-12 flex flex-wrap gap-4">
+              <RoughButton href="/prints" variant="ink">
+                See More Prints
+              </RoughButton>
+              <RoughButton href="mailto:mikichowdhury@gmail.com" variant="outline" cursor="Email">
+                Email Me
+              </RoughButton>
+            </div>
           </div>
-        </div>
-      </main>
-      <Footer />
-    </>
+        </main>
+      </Sheet>
+      <Sheet index={1} tone="dark" last>
+        <Footer />
+      </Sheet>
+    </CharcoalStage>
   )
 }

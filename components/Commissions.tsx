@@ -3,6 +3,8 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import FadeIn from './FadeIn'
+import CharcoalText from './charcoal/CharcoalText'
+import RoughButton from './charcoal/RoughButton'
 
 declare global {
   interface Window {
@@ -99,19 +101,17 @@ export default function Commissions() {
   }
 
   return (
-    <section id="commission" className="bg-black py-24 px-6 md:px-12">
+    <div className="px-6 md:px-12 pt-28 md:pt-36 pb-24 md:pb-32">
       <div className="max-w-3xl mx-auto">
-        <FadeIn className="mb-16">
-          <p className="font-sans text-[9px] tracking-[0.4em] uppercase text-white/30 mb-4">
+        <div className="mb-16">
+          <p className="font-sans text-[10px] tracking-[0.4em] uppercase text-chalk/50 mb-5">
             Get in Touch
           </p>
-          <h2 className="font-serif text-[clamp(5rem,18vw,14rem)] leading-[0.85] text-white">
-            WORK WITH ME
-          </h2>
-          <p className="font-sans text-sm text-white/45 leading-relaxed mt-6 max-w-sm">
+          <CharcoalText lines={['WORK', 'WITH ME']} mode="chalk" size="clamp(5rem, 18vw, 14rem)" seed={9} />
+          <p className="font-sans text-sm md:text-base text-chalk/70 leading-relaxed mt-8 max-w-sm">
             Fill out the form below. I'll get back to you within 48 hours.
           </p>
-        </FadeIn>
+        </div>
 
         <AnimatePresence mode="wait">
           {succeeded ? (
@@ -143,7 +143,7 @@ export default function Commissions() {
               <FadeIn delay={0.06}>
                 <div className="grid sm:grid-cols-2 gap-x-8 gap-y-10">
                   <div>
-                    <label htmlFor="fullName" className="block font-sans text-[9px] tracking-[0.4em] uppercase text-white/40 mb-3">
+                    <label htmlFor="fullName" className="block font-sans text-[9px] tracking-[0.4em] uppercase text-chalk/55 mb-3">
                       Full Name
                     </label>
                     <input
@@ -154,7 +154,7 @@ export default function Commissions() {
                     />
                   </div>
                   <div>
-                    <label htmlFor="email" className="block font-sans text-[9px] tracking-[0.4em] uppercase text-white/40 mb-3">
+                    <label htmlFor="email" className="block font-sans text-[9px] tracking-[0.4em] uppercase text-chalk/55 mb-3">
                       Email
                     </label>
                     <input
@@ -170,7 +170,7 @@ export default function Commissions() {
               <FadeIn delay={0.1}>
                 <div className="grid sm:grid-cols-2 gap-x-8 gap-y-10">
                   <div>
-                    <label htmlFor="type" className="block font-sans text-[9px] tracking-[0.4em] uppercase text-white/40 mb-3">
+                    <label htmlFor="type" className="block font-sans text-[9px] tracking-[0.4em] uppercase text-chalk/55 mb-3">
                       Type of Commission
                     </label>
                     <div className="relative">
@@ -189,7 +189,7 @@ export default function Commissions() {
                     </div>
                   </div>
                   <div>
-                    <label htmlFor="size" className="block font-sans text-[9px] tracking-[0.4em] uppercase text-white/40 mb-3">
+                    <label htmlFor="size" className="block font-sans text-[9px] tracking-[0.4em] uppercase text-chalk/55 mb-3">
                       Size
                     </label>
                     <div className="relative">
@@ -211,7 +211,7 @@ export default function Commissions() {
 
               <FadeIn delay={0.14}>
                 <div>
-                  <label htmlFor="description" className="block font-sans text-[9px] tracking-[0.4em] uppercase text-white/40 mb-3">
+                  <label htmlFor="description" className="block font-sans text-[9px] tracking-[0.4em] uppercase text-chalk/55 mb-3">
                     Tell me about it
                   </label>
                   <textarea
@@ -225,7 +225,7 @@ export default function Commissions() {
 
               <FadeIn delay={0.18}>
                 <div>
-                  <p className="block font-sans text-[9px] tracking-[0.4em] uppercase text-white/40 mb-3">
+                  <p className="block font-sans text-[9px] tracking-[0.4em] uppercase text-chalk/55 mb-3">
                     Reference Images <span className="normal-case tracking-normal text-white/25">(optional)</span>
                   </p>
 
@@ -296,14 +296,10 @@ export default function Commissions() {
               )}
 
               <FadeIn delay={0.22}>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="font-sans text-[11px] tracking-[0.3em] uppercase bg-white text-black px-10 py-4 hover:bg-white/80 transition-colors duration-200 disabled:opacity-40 disabled:cursor-not-allowed font-semibold min-h-[44px]"
-                >
+                <RoughButton type="submit" variant="chalk" disabled={submitting} cursor="Send">
                   {submitting ? 'Sending...' : 'Send It'}
-                </button>
-                <p className="font-sans text-xs text-white/30 mt-5">
+                </RoughButton>
+                <p className="font-sans text-xs text-chalk/50 mt-5">
                   Starting at $90. We'll talk details after you reach out.
                 </p>
               </FadeIn>
@@ -311,6 +307,6 @@ export default function Commissions() {
           )}
         </AnimatePresence>
       </div>
-    </section>
+    </div>
   )
 }

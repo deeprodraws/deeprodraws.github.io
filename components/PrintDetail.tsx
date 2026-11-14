@@ -2,6 +2,9 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence, type PanInfo } from 'framer-motion'
+import PencilRule from './charcoal/PencilRule'
+import Portal from './charcoal/Portal'
+import RoughButton from './charcoal/RoughButton'
 
 // The store server that creates Square checkouts. For testing the Buy button
 // against the server on your laptop, put
@@ -11,7 +14,7 @@ const STORE_API_URL = process.env.NEXT_PUBLIC_STORE_API_URL || 'https://deeprodr
 
 const MAX_QUANTITY = 10
 
-const labelCls = 'block font-sans text-[9px] tracking-[0.4em] uppercase text-white/40 mb-3'
+const labelCls = 'block font-sans text-[10px] tracking-[0.4em] uppercase text-ink/60 mb-3'
 
 type Print = {
   slug: string
@@ -110,7 +113,7 @@ function MockupGallery({ print }: { print: Print }) {
       <div>
         {/* Photo strip. Photos come in different shapes, so each is shown whole. */}
         <div
-          className={`relative overflow-hidden bg-white/[0.04] cursor-none ${hasMockups ? 'aspect-square' : print.aspectClass}`}
+          className={`relative overflow-hidden bg-ink/[0.06] cursor-none shadow-[5px_8px_18px_rgba(30,22,10,0.28)] ${hasMockups ? 'aspect-square' : print.aspectClass}`}
           data-cursor="Zoom"
           onPointerDown={() => { draggedRef.current = false }}
           onClick={open}
@@ -148,6 +151,8 @@ function MockupGallery({ print }: { print: Print }) {
                 onClick={(e) => { e.stopPropagation(); step(-1) }}
                 className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-black/70 border border-white/30 text-white hover:bg-black transition-colors"
                 aria-label="Previous photo"
+                // An empty label: the arrows change the photo, so the cursor must not say "Zoom" over them.
+                data-cursor=""
               >
                 <ArrowIcon dir="prev" />
               </button>
@@ -156,6 +161,7 @@ function MockupGallery({ print }: { print: Print }) {
                 onClick={(e) => { e.stopPropagation(); step(1) }}
                 className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center bg-black/70 border border-white/30 text-white hover:bg-black transition-colors"
                 aria-label="Next photo"
+                data-cursor=""
               >
                 <ArrowIcon dir="next" />
               </button>
@@ -176,7 +182,7 @@ function MockupGallery({ print }: { print: Print }) {
               >
                 <span
                   className={`block rounded-full transition-all duration-300 ${
-                    i === activeIdx ? 'w-5 h-[3px] bg-white' : 'w-[5px] h-[5px] bg-white/35'
+                    i === activeIdx ? 'w-5 h-[3px] bg-ink' : 'w-[5px] h-[5px] bg-ink/35'
                   }`}
                 />
               </button>
@@ -186,6 +192,7 @@ function MockupGallery({ print }: { print: Print }) {
       </div>
 
       {/* Full-screen viewer */}
+      <Portal>
       <AnimatePresence>
         {lightboxOpen && (
           <motion.div
@@ -196,7 +203,7 @@ function MockupGallery({ print }: { print: Print }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            className="fixed inset-0 z-[200] bg-black flex flex-col"
+            className="fixed inset-0 z-[150] bg-black flex flex-col"
             onClick={close}
           >
             {/* Top bar: photo count and close button */}
@@ -283,13 +290,14 @@ function MockupGallery({ print }: { print: Print }) {
           </motion.div>
         )}
       </AnimatePresence>
+      </Portal>
     </>
   )
 }
 
 function FreeShippingBadge() {
   return (
-    <span className="inline-flex items-center gap-2 border border-white/60 px-3 py-1.5 font-sans text-[10px] tracking-[0.25em] uppercase text-white font-semibold">
+    <span className="inline-flex items-center gap-2 border border-ink/60 px-3 py-1.5 font-sans text-[10px] tracking-[0.25em] uppercase text-ink font-semibold">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
         <path d="M1 3h15v13H1zM16 8h4l3 3v5h-7z" strokeLinejoin="round" />
         <circle cx="5.5" cy="18.5" r="2" />
@@ -358,8 +366,8 @@ function BuyBox({ print }: { print: Print }) {
             return (
               <label
                 key={s.key}
-                className={`cursor-pointer border px-2 py-3 text-center transition-colors duration-200 min-h-[44px] has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-white has-[:focus-visible]:outline-offset-2 ${
-                  selected ? 'border-white bg-white text-black' : 'border-white/20 text-white/70 hover:border-white/50'
+                className={`cursor-pointer border px-2 py-3 text-center transition-colors duration-200 min-h-[44px] has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-ink has-[:focus-visible]:outline-offset-2 ${
+                  selected ? 'border-ink bg-ink text-paper' : 'border-ink/25 text-ink/75 hover:border-ink/60'
                 }`}
               >
                 <input
@@ -371,7 +379,7 @@ function BuyBox({ print }: { print: Print }) {
                   className="sr-only"
                 />
                 <span className="block font-sans text-xs font-semibold leading-snug">{s.label}</span>
-                <span className={`block font-sans text-[11px] mt-1 tabular-nums ${selected ? 'text-black/60' : 'text-white/40'}`}>
+                <span className={`block font-sans text-[11px] mt-1 tabular-nums ${selected ? 'text-paper/70' : 'text-ink/55'}`}>
                   {s.price}
                 </span>
               </label>
@@ -382,17 +390,17 @@ function BuyBox({ print }: { print: Print }) {
 
       <div>
         <p className={labelCls} id={`qty-${print.slug}`}>Quantity</p>
-        <div className="flex items-center border border-white/20 w-fit" role="group" aria-labelledby={`qty-${print.slug}`}>
+        <div className="flex items-center border border-ink/25 w-fit" role="group" aria-labelledby={`qty-${print.slug}`}>
           <button
             type="button"
             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
             disabled={quantity <= 1}
             aria-label="Decrease quantity"
-            className="w-11 h-11 flex items-center justify-center text-white/70 hover:text-white disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
+            className="w-11 h-11 flex items-center justify-center text-ink/70 hover:text-ink disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
           >
             −
           </button>
-          <span className="w-10 text-center font-sans text-sm text-white tabular-nums" aria-live="polite">
+          <span className="w-10 text-center font-sans text-sm text-ink tabular-nums" aria-live="polite">
             {quantity}
           </span>
           <button
@@ -400,7 +408,7 @@ function BuyBox({ print }: { print: Print }) {
             onClick={() => setQuantity((q) => Math.min(MAX_QUANTITY, q + 1))}
             disabled={quantity >= MAX_QUANTITY}
             aria-label="Increase quantity"
-            className="w-11 h-11 flex items-center justify-center text-white/70 hover:text-white disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
+            className="w-11 h-11 flex items-center justify-center text-ink/70 hover:text-ink disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
           >
             +
           </button>
@@ -408,24 +416,18 @@ function BuyBox({ print }: { print: Print }) {
       </div>
 
       <div>
-        <button
-          type="button"
-          onClick={buy}
-          disabled={loading}
-          data-cursor="Buy"
-          className="w-full sm:w-auto font-sans text-[11px] tracking-[0.3em] uppercase bg-white text-black px-10 py-4 hover:bg-white/80 transition-colors duration-200 disabled:opacity-60 disabled:cursor-wait font-semibold min-h-[44px] tabular-nums"
-        >
+        <RoughButton variant="ink" onClick={buy} disabled={loading} cursor="Buy" className="w-full sm:w-auto tabular-nums">
           {loading ? 'Opening secure checkout…' : `Buy now · ${total}`}
-        </button>
+        </RoughButton>
 
         {error && (
-          <p role="alert" className="font-sans text-xs text-red-400 mt-4">{error}</p>
+          <p role="alert" className="font-sans text-xs text-red-800 mt-4">{error}</p>
         )}
 
         <div className="mt-5">
           <FreeShippingBadge />
         </div>
-        <p className="font-sans text-xs text-white/30 mt-3 leading-relaxed max-w-sm">
+        <p className="font-sans text-xs text-ink/60 mt-3 leading-relaxed max-w-sm">
           Secure checkout by Square. Each print is made to order and shipped flat, ready to frame.
         </p>
       </div>
@@ -435,12 +437,12 @@ function BuyBox({ print }: { print: Print }) {
 
 export default function PrintDetail({ print }: { print: Print }) {
   return (
-    <main className="bg-black min-h-screen pt-28 pb-24 px-6 md:px-12">
+    <main className="pt-28 md:pt-32 pb-24 md:pb-32 px-6 md:px-12">
       <div className="max-w-6xl mx-auto">
         {/* Breadcrumb */}
-        <p className="font-sans text-[9px] tracking-[0.4em] uppercase text-white/30 mb-12">
-          <a href="/prints" className="hover:text-white transition-colors">Prints</a>
-          <span className="mx-2 text-white/15">/</span>
+        <p className="font-sans text-[10px] tracking-[0.4em] uppercase text-ink/55 mb-12">
+          <a href="/prints" className="hover:text-ink transition-colors">Prints</a>
+          <span className="mx-2 text-ink/30">/</span>
           {print.title}
         </p>
 
@@ -450,13 +452,13 @@ export default function PrintDetail({ print }: { print: Print }) {
 
           {/* Right: info + buy box */}
           <div>
-            <h1 className="font-serif text-[clamp(3rem,8vw,6rem)] leading-[0.88] text-white mb-6">
+            <h1 className="charcoal-type font-serif text-[clamp(3rem,8vw,6rem)] leading-[0.88] mb-6">
               {print.title.toUpperCase()}
             </h1>
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-3 mb-8">
-              <p className="font-sans text-sm text-white/40">
-                From <span className="text-white">{print.startingPrice}</span>
+              <p className="font-sans text-sm text-ink/60">
+                From <span className="text-ink font-semibold">{print.startingPrice}</span>
               </p>
               <FreeShippingBadge />
             </div>
@@ -464,14 +466,15 @@ export default function PrintDetail({ print }: { print: Print }) {
             {print.description.length > 0 && (
               <div className="space-y-4 mb-10 max-w-md">
                 {print.description.map((paragraph, i) => (
-                  <p key={i} className="font-sans text-sm text-white/55 leading-relaxed">
+                  <p key={i} className="font-sans text-sm text-ink/75 leading-relaxed">
                     {paragraph}
                   </p>
                 ))}
               </div>
             )}
 
-            <div className="border-t border-white/10 pt-10">
+            <PencilRule seed={3} />
+            <div className="pt-8">
               <BuyBox print={print} />
             </div>
           </div>

@@ -1,4 +1,6 @@
 import { notFound } from 'next/navigation'
+import CharcoalStage from '@/components/charcoal/Stage'
+import Sheet from '@/components/charcoal/Sheet'
 import Navigation from '@/components/Navigation'
 import Footer from '@/components/Footer'
 import PrintDetail from '@/components/PrintDetail'
@@ -21,10 +23,14 @@ export default function PrintPage({ params }: { params: { slug: string } }) {
   if (!print) notFound()
 
   return (
-    <>
+    <CharcoalStage>
       <Navigation />
-      <PrintDetail print={print!} />
-      <Footer />
-    </>
+      <Sheet index={0}>
+        <PrintDetail print={print!} />
+      </Sheet>
+      <Sheet index={1} tone="dark" last>
+        <Footer />
+      </Sheet>
+    </CharcoalStage>
   )
 }

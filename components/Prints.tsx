@@ -1,53 +1,50 @@
-'use client'
-
 import Link from 'next/link'
-import FadeIn from './FadeIn'
-import { prints, coverImage, coverAspectClass } from '@/data/prints'
+import CharcoalText from './charcoal/CharcoalText'
+import Frame from './charcoal/Frame'
+import RoughButton from './charcoal/RoughButton'
+import { prints } from '@/data/prints'
+
+/** The prints, each shown framed. Used on the homepage and on the prints page. */
+export function PrintWall() {
+  return (
+    <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-8 md:gap-x-14 gap-y-14 md:gap-y-20 items-end">
+      {prints.map((print, i) => (
+        <Link key={print.slug} href={`/prints/${print.slug}`} data-cursor="View" className="group block">
+          <div className="transition-transform duration-300 ease-out group-hover:-translate-y-1.5 group-focus-visible:-translate-y-1.5">
+            <Frame src={`/images/${print.image}`} alt={`${print.title}, charcoal print`} rotate={[-0.7, 0.5, -0.3, 0.8, -0.5][i % 5]} />
+          </div>
+          <span className="pt-5 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4">
+            <span className="font-sans text-sm font-semibold">{print.title}</span>
+            <span className="font-sans text-[10px] tracking-[0.25em] uppercase text-ink/60 tabular-nums">From {print.startingPrice}</span>
+          </span>
+        </Link>
+      ))}
+    </div>
+  )
+}
 
 export default function Prints() {
   return (
-    <section id="prints" className="bg-black py-24 px-6 md:px-12 border-t border-white/10">
-      <div className="max-w-6xl mx-auto">
-        <FadeIn className="mb-14">
-          <p className="font-sans text-[9px] tracking-[0.4em] uppercase text-white/30 mb-4">Prints</p>
-          <h2 className="font-serif text-[clamp(4.5rem,14vw,11rem)] leading-[0.85] text-white">
-            TAKE ONE HOME
-          </h2>
-          <p className="font-sans text-sm text-white/45 leading-relaxed mt-5 max-w-md">
+    <div className="px-6 md:px-12 pt-28 md:pt-36 pb-24 md:pb-36">
+      <div className="relative max-w-6xl mx-auto">
+        <p className="font-sans text-[10px] tracking-[0.4em] uppercase text-ink/60 mb-5">Prints</p>
+        <CharcoalText lines={['TAKE ONE HOME']} narrowLines={['TAKE ONE', 'HOME']} size="clamp(4.5rem, 14vw, 11rem)" seed={13} />
+        <div className="mt-8 mb-16 md:mb-20 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-8">
+          <p className="font-sans text-sm md:text-base text-ink/75 leading-relaxed max-w-md">
             Original charcoal artwork available as high-quality prints. Free shipping within the U.S.
           </p>
-        </FadeIn>
-
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {prints.map((print, i) => (
-            <FadeIn key={print.slug} delay={i * 0.08} scale>
-              <div className="overflow-hidden">
-                <Link
-                  href={`/prints/${print.slug}`}
-                  data-cursor="View"
-                  className={`group ${coverAspectClass(print)} relative overflow-hidden block`}
-                >
-                  <img
-                    src={coverImage(print)}
-                    alt={print.title}
-                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-200 group-hover:scale-[1.04]"
-                    loading="lazy"
-                  />
-                </Link>
-                <div className="pt-4 pb-2 flex items-center justify-between">
-                  <p className="font-sans text-sm font-semibold text-white">{print.title}</p>
-                  <Link
-                    href={`/prints/${print.slug}`}
-                    className="font-sans text-[9px] tracking-[0.3em] uppercase text-white/40 hover:text-white border-b border-white/20 hover:border-white/60 pb-px transition-colors min-h-[44px] flex items-center"
-                  >
-                    Order Print
-                  </Link>
-                </div>
-              </div>
-            </FadeIn>
-          ))}
+          <RoughButton href="/prints" variant="outline" cursor="Shop">
+            See All Prints
+          </RoughButton>
         </div>
+
+        <PrintWall />
+
+        {/* Where broken pieces of charcoal land once this sheet is uncovered. */}
+        <div data-chunk="5" data-angle="-17" data-size="0.8" className="hidden lg:block absolute right-[2%] top-[1.5rem] w-px h-px" />
+        <div data-chunk="0" data-angle="27" className="absolute left-[30%] bottom-[-4.25rem] w-px h-px" />
+        <div data-chunk="1" data-angle="-48" className="hidden md:block absolute right-[8%] bottom-[-5rem] w-px h-px" />
       </div>
-    </section>
+    </div>
   )
 }

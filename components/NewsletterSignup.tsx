@@ -2,7 +2,7 @@ import Script from 'next/script'
 
 export default function NewsletterSignup() {
   return (
-    <section className="mt-16">
+    <section className="mt-6">
       <div className="min-h-[52px]">
         <div className="ml-embedded" data-form="k58SuA" />
       </div>

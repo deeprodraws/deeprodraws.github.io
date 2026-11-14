@@ -12,6 +12,12 @@ module.exports = {
   ],
   theme: {
     extend: {
+      colors: {
+        paper: '#ece7dd',
+        ink: '#171513',
+        chalk: '#f0ece4',
+        coal: '#0b0b0b',
+      },
       fontFamily: {
         serif: ['var(--font-bebas)', 'Impact', 'sans-serif'],
         sans: ['var(--font-dm-sans)', 'system-ui', 'sans-serif'],
