@@ -300,7 +300,7 @@ export default function Commissions() {
                   {submitting ? 'Sending...' : 'Send It'}
                 </RoughButton>
                 <p className="font-sans text-xs text-chalk/50 mt-5">
-                  Starting at $90. We'll talk details after you reach out.
+                  Starting at $75. We'll talk details after you reach out.
                 </p>
               </FadeIn>
             </motion.form>

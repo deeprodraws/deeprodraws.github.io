@@ -40,7 +40,7 @@ export default function HelloPage() {
           <RoughButton href="/#commission" variant="ink" className="w-full min-h-[56px] !px-4 !text-[12px] !tracking-[0.18em]">
             Turn your pet into a portrait
           </RoughButton>
-          <p className="font-sans text-[13px] text-ink/65 text-center mt-3">A one-of-a-kind holiday gift. Starts at $90.</p>
+          <p className="font-sans text-[13px] text-ink/65 text-center mt-3">A one-of-a-kind holiday gift. Starts at $75.</p>
         </section>
 
         {/* A strip of dark paper: the holiday deadline, then the newsletter sign-up. */}
