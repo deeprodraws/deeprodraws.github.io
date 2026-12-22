@@ -41,6 +41,9 @@ export const metadata: Metadata = {
     type: 'website',
     url: 'https://deeprodraws.github.io',
   },
+  other: {
+    'business-profile-verification': 'vIxb2_hPz0_DIrZcB2h2atxFbs9vCN0c0WoA2YYh-gk',
+  },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
