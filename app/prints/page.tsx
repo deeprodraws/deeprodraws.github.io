@@ -9,6 +9,7 @@ import { PrintWall } from '@/components/Prints'
 export const metadata = {
   title: 'Prints — DeeproDraws',
   description: 'Original charcoal work, printed on premium paper and shipped to your door.',
+  alternates: { canonical: '/prints/' },
 }
 
 export default function PrintsIndexPage() {

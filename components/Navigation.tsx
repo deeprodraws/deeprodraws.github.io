@@ -8,6 +8,7 @@ const navLinks = [
   { label: 'Gallery', href: '#gallery' },
   { label: 'About', href: '#about' },
   { label: 'Awards', href: '#achievements' },
+  { label: 'Pet Portraits', href: '/pet-portraits' },
   { label: 'Prints', href: '/prints' },
 ]
 

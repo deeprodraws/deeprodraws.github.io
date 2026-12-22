@@ -15,6 +15,7 @@ export function generateMetadata({ params }: { params: { slug: string } }) {
   return {
     title: print ? `${print.title} Print — DeeproDraws` : 'Print — DeeproDraws',
     description: print?.description[0] || 'Order a charcoal art print from DeeproDraws.',
+    alternates: { canonical: `/prints/${params.slug}/` },
   }
 }
 

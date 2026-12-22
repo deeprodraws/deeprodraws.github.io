@@ -10,6 +10,10 @@ import Prints from '@/components/Prints'
 import Testimonials from '@/components/Testimonials'
 import Footer from '@/components/Footer'
 
+export const metadata = {
+  alternates: { canonical: '/' },
+}
+
 /**
  * The homepage is a stack of sheets. Scrolling to the end of one peels it away
  * to show the next. `index` is each sheet's place in the stack, and `tone`

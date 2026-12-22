@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import CharcoalText from './charcoal/CharcoalText'
 import Frame from './charcoal/Frame'
 import Portal from './charcoal/Portal'
+import { artworkAlt } from '@/data/artworkAlt'
 
 // `shape` is height divided by width, used to keep the three columns about the same length.
 const artworks = [
@@ -101,7 +102,7 @@ function Lightbox({ index, onClose, onPrev, onNext }: { index: number; onClose: 
         className="flex flex-col items-center max-w-full"
         onClick={(e) => e.stopPropagation()}
       >
-        <img src={`/images/${artwork.file}`} alt={artwork.title} className="block max-w-full max-h-[78vh] w-auto h-auto" />
+        <img src={`/images/${artwork.file}`} alt={artworkAlt[artwork.file] ?? artwork.title} className="block max-w-full max-h-[78vh] w-auto h-auto" />
         <div className="mt-4 w-full flex items-start justify-between gap-6">
           <div>
             <p className="font-sans text-lg font-semibold">{artwork.title}</p>
@@ -157,7 +158,7 @@ function SwipeRow({ onOpen }: { onOpen: (i: number) => void }) {
             className="flex-none w-[76vw] snap-start snap-always text-left"
             aria-label={`Open ${artwork.title}`}
           >
-            <Frame src={wallImage(artwork)} alt={artwork.title} ratio={1 / artwork.shape} rotate={tilt(artwork.id) * 0.6} />
+            <Frame src={wallImage(artwork)} alt={artworkAlt[artwork.file] ?? artwork.title} ratio={1 / artwork.shape} rotate={tilt(artwork.id) * 0.6} />
             <Caption artwork={artwork} />
           </button>
         ))}
@@ -229,7 +230,7 @@ export default function Gallery() {
                 className="group block w-full text-left"
               >
                 <div className="transition-transform duration-300 ease-out group-hover:-translate-y-1.5 group-focus-visible:-translate-y-1.5">
-                  <Frame src={wallImage(artwork)} alt={artwork.title} ratio={1 / artwork.shape} rotate={tilt(artwork.id)} />
+                  <Frame src={wallImage(artwork)} alt={artworkAlt[artwork.file] ?? artwork.title} ratio={1 / artwork.shape} rotate={tilt(artwork.id)} />
                 </div>
                 <Caption artwork={artwork} />
               </button>
