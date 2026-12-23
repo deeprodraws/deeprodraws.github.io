@@ -27,6 +27,7 @@ require('dotenv').config({ quiet: true });
 const crypto = require('crypto');
 const express = require('express');
 const cors = require('cors');
+const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 const printify = require('./printify');
 const square = require('./square');
 const { CURRENCY, SHIPPING_COUNTRIES, findPrintSize } = require('./products');
@@ -179,7 +180,21 @@ app.get('/', (req, res) => {
 //
 // Notice what the website does NOT send: a price. See products.js for why.
 // ---------------------------------------------------------------------------
-app.post('/create-checkout', async (req, res) => {
+// Each checkout creates an order in Square, so cap how many one visitor can
+// start. Counts live in memory and reset when the server restarts.
+// Render sits behind Cloudflare, which puts the visitor's real address in
+// CF-Connecting-IP. Without it, visitors could all look like one proxy and
+// share a single limit. Locally there is no Cloudflare, so fall back to req.ip.
+const checkoutLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  limit: 20,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  keyGenerator: (req) => ipKeyGenerator(req.get('cf-connecting-ip') || req.ip),
+  message: { error: 'Too many checkout attempts. Please wait 10 minutes and try again.' },
+});
+
+app.post('/create-checkout', checkoutLimiter, async (req, res) => {
   const { product_id, size, quantity = 1 } = req.body || {};
 
   const match = findPrintSize(product_id, size);
