@@ -6,7 +6,7 @@ const navLinks = [
   { label: 'Gallery', href: '/#gallery' },
   { label: 'About', href: '/#about' },
   { label: 'Awards', href: '/#achievements' },
-  { label: 'Prints', href: '/prints' },
+  { label: 'Prints', href: '/prints/' },
   { label: 'Work With Me', href: '/#commission' },
 ]
 

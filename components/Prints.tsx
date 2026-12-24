@@ -17,7 +17,7 @@ export function PrintWall() {
   return (
     <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-8 md:gap-x-14 gap-y-14 md:gap-y-20 items-end">
       {prints.map((print, i) => (
-        <Link key={print.slug} href={`/prints/${print.slug}`} data-cursor="View" className="group block">
+        <Link key={print.slug} href={`/prints/${print.slug}/`} data-cursor="View" className="group block">
           <div className="transition-transform duration-300 ease-out group-hover:-translate-y-1.5 group-focus-visible:-translate-y-1.5">
             <Frame src={wallImage(print.image)} alt={`${print.title}, charcoal print`} ratio={ratioOf(print.aspectClass)} rotate={[-0.7, 0.5, -0.3, 0.8, -0.5][i % 5]} />
           </div>
@@ -41,7 +41,7 @@ export default function Prints() {
           <p className="font-sans text-sm md:text-base text-ink/75 leading-relaxed max-w-md">
             Original charcoal artwork available as high-quality prints. Free shipping within the U.S.
           </p>
-          <RoughButton href="/prints" variant="outline" cursor="Shop">
+          <RoughButton href="/prints/" variant="outline" cursor="Shop">
             See All Prints
           </RoughButton>
         </div>

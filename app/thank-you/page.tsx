@@ -32,7 +32,7 @@ export default function ThankYouPage() {
             </div>
 
             <div className="mt-12 flex flex-wrap gap-4">
-              <RoughButton href="/prints" variant="ink">
+              <RoughButton href="/prints/" variant="ink">
                 See More Prints
               </RoughButton>
               <RoughButton href="mailto:mikichowdhury@gmail.com" variant="outline" cursor="Email">

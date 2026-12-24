@@ -36,7 +36,7 @@ export default function About() {
               <li key={fact} className="flex items-center gap-3 border-b border-chalk/15 py-4 first:pt-0 last:border-0 last:pb-0">
                 <span className="font-sans text-[10px] tracking-[0.3em] text-chalk/40 w-8 shrink-0">{String(i + 1).padStart(2, '0')}</span>
                 {fact === 'Pet portraits a specialty' ? (
-                  <a href="/pet-portraits" className="font-sans text-sm text-chalk/80 font-medium border-b border-chalk/40 hover:border-chalk pb-px transition-colors">
+                  <a href="/pet-portraits/" className="font-sans text-sm text-chalk/80 font-medium border-b border-chalk/40 hover:border-chalk pb-px transition-colors">
                     {fact}
                   </a>
                 ) : (

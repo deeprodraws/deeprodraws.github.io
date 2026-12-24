@@ -110,7 +110,7 @@ export default function Commissions() {
           <CharcoalText lines={['WORK', 'WITH ME']} mode="chalk" size="clamp(5rem, 18vw, 14rem)" seed={9} />
           <p className="font-sans text-sm md:text-base text-chalk/70 leading-relaxed mt-8 max-w-sm">
             Fill out the form below. I'll get back to you within 48 hours. Drawing a pet?{' '}
-            <a href="/pet-portraits" className="text-chalk border-b border-chalk/40 hover:border-chalk pb-px transition-colors">
+            <a href="/pet-portraits/" className="text-chalk border-b border-chalk/40 hover:border-chalk pb-px transition-colors">
               See how pet portraits work
             </a>
             .

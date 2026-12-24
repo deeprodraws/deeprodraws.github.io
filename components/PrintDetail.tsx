@@ -441,7 +441,7 @@ export default function PrintDetail({ print }: { print: Print }) {
       <div className="max-w-6xl mx-auto">
         {/* Breadcrumb */}
         <p className="font-sans text-[10px] tracking-[0.4em] uppercase text-ink/55 mb-12">
-          <a href="/prints" className="hover:text-ink transition-colors">Prints</a>
+          <a href="/prints/" className="hover:text-ink transition-colors">Prints</a>
           <span className="mx-2 text-ink/30">/</span>
           {print.title}
         </p>
